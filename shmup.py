@@ -21,6 +21,17 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Space Shooter (Shmup)")
 clock = pygame.time.Clock()
 
+font_name = pygame.font.match_font("arial")
+
+
+def draw_text(surf, text, size, x, y):
+    font = pygame.font.Font(font_name, size)
+    text_surface = font.render(text, True, WHITE)
+    text_rect = text_surface.get_rect()
+    text_rect.midtop = (x, y)
+    surf.blit(text_surface, text_rect)
+
+
 class Player(pygame.sprite.Sprite):
     def __init__(self):
         pygame.sprite.Sprite.__init__(self)
@@ -98,6 +109,8 @@ for i in range(8):
     all_sprites.add(m)
     mobs.add(m)
 
+score = 0
+
 # Game Loop
 running = True
 while running:
@@ -115,9 +128,23 @@ while running:
     # 2. Update
     all_sprites.update()
 
+    # Cek apakah peluru mengenai meteor
+    hits = pygame.sprite.groupcollide(mobs, bullets, True, True)
+    for hit in hits:
+        score += 10
+        m = Mob()
+        all_sprites.add(m)
+        mobs.add(m)
+
+    # Cek apakah meteor menabrak pemain
+    hits = pygame.sprite.spritecollide(player, mobs, False)
+    if hits:
+        running = False
+
     # 3. Render (Draw)
     screen.fill(BLACK)
     all_sprites.draw(screen)
+    draw_text(screen, f"Score: {score}", 24, WIDTH / 2, 10)
 
     # Flip display setelah menggambar semua elemen
     pygame.display.flip()
